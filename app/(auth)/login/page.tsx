@@ -1,5 +1,5 @@
 import { AuthForm } from "@/components/auth-form";
-import { loginAction } from "../actions";
+import { loginAction, forgotPasswordAction, sendVerificationEmailAction } from "../actions";
 import { redirectIfAuthenticated } from "@/utils/session.server";
 
 export default async function LoginPage() {
@@ -10,6 +10,8 @@ export default async function LoginPage() {
       <AuthForm
         mode="login"
         onSubmit={loginAction}
+        onForgotPassword={forgotPasswordAction}
+        onResendVerification={sendVerificationEmailAction}
       />
     </div>
   );
