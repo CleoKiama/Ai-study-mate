@@ -1,62 +1,96 @@
 "use client";
 
-import { AppShell } from "@/components/layout/app-shell";
-import { Sidebar, type SidebarItem } from "@/components/layout/sidebar";
-import { Header } from "@/components/layout/header";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+    Home,
+    Upload,
+    MessageSquare,
+    FileText,
+    Brain,
+    TrendingUp,
+} from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useState, useEffect } from "react";
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarHeader,
+    SidebarInset,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarProvider,
+    SidebarTrigger,
+} from "@/components/ui/sidebar";
 
-const sidebarItems: SidebarItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: "🏠" },
-  { href: "/dashboard/upload", label: "Upload", icon: "📁" },
-  { href: "/dashboard/chat", label: "Chat", icon: "💬" },
-  { href: "/dashboard/summaries", label: "Summaries", icon: "📝" },
-  { href: "/dashboard/quizzes", label: "Quizzes", icon: "🧠" },
-  { href: "/dashboard/progress", label: "Progress", icon: "📊" },
+const navigationItems = [
+    { href: "/dashboard", label: "Dashboard", icon: Home },
+    { href: "/dashboard/upload", label: "Upload", icon: Upload },
+    { href: "/dashboard/chat", label: "Chat", icon: MessageSquare },
+    { href: "/dashboard/summaries", label: "Summaries", icon: FileText },
+    { href: "/dashboard/quizzes", label: "Quizzes", icon: Brain },
+    { href: "/dashboard/progress", label: "Progress", icon: TrendingUp },
 ];
 
 export default function DashboardLayout({
-  children,
+    children,
 }: {
-  children: React.ReactNode;
+    children: React.ReactNode;
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+    const pathname = usePathname();
 
-  // Close sidebar on mobile by default
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setSidebarOpen(false);
-      } else {
-        setSidebarOpen(true);
-      }
-    };
-
-    // Set initial state
-    handleResize();
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  return (
-    <AppShell
-      sidebar={
-        <Sidebar
-          items={sidebarItems}
-          open={sidebarOpen}
-          onOpenChange={setSidebarOpen}
-        />
-      }
-      header={
-        <Header
-          onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-          actions={<ThemeToggle />}
-        />
-      }
-    >
-      <div className="p-4 md:p-6">{children}</div>
-    </AppShell>
-  );
+    return (
+        <SidebarProvider>
+            <Sidebar>
+                <SidebarHeader>
+                    <Link
+                        href="/"
+                        className="flex items-center gap-2 px-2 py-1.5"
+                    >
+                        <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold">
+                            SM
+                        </div>
+                        <span className="font-semibold text-lg">StudyMate</span>
+                    </Link>
+                </SidebarHeader>
+                <SidebarContent>
+                    <SidebarGroup>
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                {navigationItems.map((item) => {
+                                    const Icon = item.icon;
+                                    const isActive = pathname === item.href;
+                                    return (
+                                        <SidebarMenuItem key={item.href}>
+                                            <SidebarMenuButton
+                                                asChild
+                                                isActive={isActive}
+                                                tooltip={item.label}
+                                            >
+                                                <Link href={item.href}>
+                                                    <Icon />
+                                                    <span>{item.label}</span>
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    );
+                                })}
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                </SidebarContent>
+            </Sidebar>
+            <SidebarInset>
+                <div className="w-full flex flex-row justify-between px-4 mt-2">
+                    <SidebarTrigger />
+                    <ThemeToggle />
+                </div>
+                <main className="flex-1">
+                    <div className="p-4 md:p-6">{children}</div>
+                </main>
+            </SidebarInset>
+        </SidebarProvider>
+    );
 }
-
